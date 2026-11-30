@@ -16,34 +16,41 @@ class ImagenPlatillo extends StatelessWidget {
     this.radio = 12,
   });
 
+  Widget _respaldo(BuildContext context, Object error, StackTrace? stack) {
+    return Container(
+      color: Colores.primarioSuave,
+      alignment: Alignment.center,
+      child: const Icon(Icons.restaurant_rounded, color: Colores.primario),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final esDeRed = url.startsWith('http');
     return ClipRRect(
       borderRadius: BorderRadius.circular(radio),
       child: SizedBox(
         width: ancho,
         height: alto,
-        child: Image.network(
-          url,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progreso) {
-            if (progreso == null) return child;
-            return Container(
-              color: Colores.primarioSuave,
-              alignment: Alignment.center,
-              child: const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            );
-          },
-          errorBuilder: (context, error, stack) => Container(
-            color: Colores.primarioSuave,
-            alignment: Alignment.center,
-            child: const Icon(Icons.restaurant_rounded, color: Colores.primario),
-          ),
-        ),
+        child: esDeRed
+            ? Image.network(
+                url,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progreso) {
+                  if (progreso == null) return child;
+                  return Container(
+                    color: Colores.primarioSuave,
+                    alignment: Alignment.center,
+                    child: const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  );
+                },
+                errorBuilder: _respaldo,
+              )
+            : Image.asset(url, fit: BoxFit.cover, errorBuilder: _respaldo),
       ),
     );
   }

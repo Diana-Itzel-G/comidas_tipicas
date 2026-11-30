@@ -25,11 +25,12 @@ class DetallePlatilloScreen extends StatelessWidget {
   }
 
   // Dato corto: icono arriba, valor en negritas y etiqueta debajo
-  Widget _dato(IconData icono, String valor, String etiqueta) {
+  Widget _dato(IconData icono, String valor, String etiqueta,
+      [Color colorIcono = Colores.primario]) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icono, color: Colores.primario, size: 22),
+        Icon(icono, color: colorIcono, size: 22),
         const SizedBox(height: 6),
         Text(valor, style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
@@ -86,7 +87,7 @@ class DetallePlatilloScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _dato(Icons.schedule_rounded, platillo.tiempo, 'preparación'),
+                        _dato(Icons.schedule_rounded, platillo.tiempo, 'preparación', Colores.mostaza),
                         _dato(Icons.category_rounded, platillo.categoria, 'categoría'),
                         _dato(
                           Icons.shopping_basket_outlined,

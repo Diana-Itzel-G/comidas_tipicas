@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:comidas_tipicas/main.dart';
+import 'package:comidas_tipicas/models/platillo.dart';
+import 'package:comidas_tipicas/services/platillo_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  late List<Platillo> platillos;
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  setUpAll(() async {
+    final texto = await rootBundle.loadString('assets/platillos.json');
+    platillos = (jsonDecode(texto) as List)
+        .map((e) => Platillo.fromJson(e as Map<String, dynamic>))
+        .toList();
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('El JSON se convierte en platillos', () {
+    expect(platillos, isNotEmpty);
+    expect(platillos.every((p) => p.pasos.isNotEmpty), isTrue);
+  });
+
+  test('Hay un platillo destacado', () {
+    expect(PlatilloService.destacado(platillos).destacado, isTrue);
+  });
+
+  test('La busqueda filtra por estado y categoria', () {
+    final oaxaca = PlatilloService.buscar(platillos, texto: 'oaxaca');
+    expect(oaxaca.every((p) =>
+        p.nombre.toLowerCase().contains('oaxaca') ||
+        p.estado.toLowerCase().contains('oaxaca') ||
+        p.ingredientes.any((i) => i.toLowerCase().contains('oaxaca'))), isTrue);
+
+    final bebidas = PlatilloService.buscar(platillos, categoria: 'Bebidas');
+    expect(bebidas.every((p) => p.categoria == 'Bebidas'), isTrue);
   });
 }
