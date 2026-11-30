@@ -36,7 +36,7 @@ class RecetaScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.schedule_rounded, size: 18, color: Colores.primario),
+              const Icon(Icons.schedule_rounded, size: 18, color: Colores.mostaza),
               const SizedBox(width: 6),
               Text(
                 '${platillo.tiempo} · ${platillo.pasos.length} pasos',
