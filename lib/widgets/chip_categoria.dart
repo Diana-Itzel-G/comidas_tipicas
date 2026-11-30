@@ -21,7 +21,7 @@ class ChipCategoria extends StatelessWidget {
       selected: seleccionada,
       showCheckmark: false,
       onSelected: (_) => onTap(),
-      selectedColor: Colores.primario,
+      selectedColor: Colores.naranja,
       backgroundColor: Colors.white,
       side: const BorderSide(color: Colores.borde),
       labelStyle: TextStyle(
