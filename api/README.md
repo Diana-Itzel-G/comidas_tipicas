@@ -4,14 +4,20 @@ API REST con CRUD completo para la app **Comidas Típicas** (Flutter).
 
 Spring Boot 4.1.1 · Java 21
 
-Por ahora **no está conectada a la base de datos**. Al arrancar carga los 9 platillos de `src/main/resources/data/platillos.json` y los guarda en memoria. Los cambios que hagas con POST, PUT o DELETE se pierden al reiniciar la API.
+Está conectada a la base de datos MySQL **comidas_tipicas** (tablas `platillos`, `ingredientes` y `pasos`) con Spring Data JPA. Los cambios que hagas con POST, PUT o DELETE se guardan en la base.
+
+## Requisitos
+
+- MySQL 8 corriendo en `localhost:3306`.
+- La base creada con el script `comidas_tipicas_mysql.sql`, con `id INT NOT NULL AUTO_INCREMENT` en la tabla `platillos`.
 
 ## Ejecutar
 
-Desde la raíz del repositorio, en PowerShell:
+Desde la raíz del repositorio, en PowerShell. Cambia `tu_contraseña` por la contraseña de tu usuario `root` de MySQL. Si usas otro usuario, define también `$env:DB_USER`.
 
 ```powershell
 cd api
+$env:DB_PASSWORD = "tu_contraseña"
 .\mvnw.cmd spring-boot:run
 ```
 
