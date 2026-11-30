@@ -1,16 +1,19 @@
 package com.itzel.comidastipicas.service;
 
 import com.itzel.comidastipicas.dto.PlatilloDTO;
+import com.itzel.comidastipicas.model.Ingrediente;
+import com.itzel.comidastipicas.model.Paso;
 import com.itzel.comidastipicas.model.Platillo;
 import com.itzel.comidastipicas.repository.PlatilloRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 @Service
+@Transactional(readOnly = true)
 public class PlatilloService {
 
     private final PlatilloRepository repository;
@@ -20,7 +23,7 @@ public class PlatilloService {
     }
 
     public List<PlatilloDTO> listar() {
-        return filtrar(p -> true);
+        return aDTO(repository.findAllByOrderByIdAsc());
     }
 
     public Optional<PlatilloDTO> buscarPorId(Integer id) {
@@ -28,42 +31,46 @@ public class PlatilloService {
     }
 
     public List<PlatilloDTO> porEstado(String estado) {
-        return filtrar(p -> p.getEstado().equalsIgnoreCase(estado));
+        return aDTO(repository.findByEstadoIgnoreCaseOrderByIdAsc(estado));
     }
 
     public List<PlatilloDTO> porCategoria(String categoria) {
-        return filtrar(p -> p.getCategoria().equalsIgnoreCase(categoria));
+        return aDTO(repository.findByCategoriaIgnoreCaseOrderByIdAsc(categoria));
     }
 
     public List<PlatilloDTO> destacados() {
-        return filtrar(p -> Boolean.TRUE.equals(p.getDestacado()));
+        return aDTO(repository.findByDestacadoTrueOrderByIdAsc());
     }
 
+    @Transactional
     public PlatilloDTO guardar(PlatilloDTO body) {
         validar(body);
         Platillo nuevo = new Platillo();
-        copiar(body, nuevo);
+        copiarDatos(body, nuevo);
+        agregarListas(body, nuevo);
         return aDTO(repository.save(nuevo));
     }
 
+    @Transactional
     public Optional<PlatilloDTO> actualizar(Integer id, PlatilloDTO body) {
         validar(body);
         return repository.findById(id).map(existente -> {
-            copiar(body, existente);
+            copiarDatos(body, existente);
+            existente.getIngredientes().clear();
+            existente.getPasos().clear();
+            repository.flush();
+            agregarListas(body, existente);
             return aDTO(repository.save(existente));
         });
     }
 
+    @Transactional
     public boolean eliminar(Integer id) {
         if (!repository.existsById(id)) {
             return false;
         }
         repository.deleteById(id);
         return true;
-    }
-
-    private List<PlatilloDTO> filtrar(Predicate<Platillo> condicion) {
-        return repository.findAll().stream().filter(condicion).map(this::aDTO).toList();
     }
 
     private void validar(PlatilloDTO body) {
@@ -84,7 +91,7 @@ public class PlatilloService {
         return valor == null || valor.isBlank();
     }
 
-    private void copiar(PlatilloDTO origen, Platillo destino) {
+    private void copiarDatos(PlatilloDTO origen, Platillo destino) {
         destino.setNombre(origen.nombre().trim());
         destino.setEstado(origen.estado().trim());
         destino.setRegion(origen.region().trim());
@@ -93,8 +100,21 @@ public class PlatilloService {
         destino.setDescripcion(origen.descripcion().trim());
         destino.setTiempo(origen.tiempo().trim());
         destino.setDestacado(Boolean.TRUE.equals(origen.destacado()));
-        destino.setIngredientes(origen.ingredientes() == null ? new ArrayList<>() : new ArrayList<>(origen.ingredientes()));
-        destino.setPasos(origen.pasos() == null ? new ArrayList<>() : new ArrayList<>(origen.pasos()));
+    }
+
+    private void agregarListas(PlatilloDTO origen, Platillo destino) {
+        List<String> ingredientes = origen.ingredientes() == null ? List.of() : origen.ingredientes();
+        for (int i = 0; i < ingredientes.size(); i++) {
+            destino.getIngredientes().add(new Ingrediente(destino, i + 1, ingredientes.get(i)));
+        }
+        List<String> pasos = origen.pasos() == null ? List.of() : origen.pasos();
+        for (int i = 0; i < pasos.size(); i++) {
+            destino.getPasos().add(new Paso(destino, i + 1, pasos.get(i)));
+        }
+    }
+
+    private List<PlatilloDTO> aDTO(List<Platillo> platillos) {
+        return platillos.stream().map(this::aDTO).toList();
     }
 
     private PlatilloDTO aDTO(Platillo p) {
@@ -108,7 +128,7 @@ public class PlatilloService {
                 p.getDescripcion(),
                 p.getTiempo(),
                 Boolean.TRUE.equals(p.getDestacado()),
-                List.copyOf(p.getIngredientes()),
-                List.copyOf(p.getPasos()));
+                p.getIngredientes().stream().map(Ingrediente::getTexto).toList(),
+                p.getPasos().stream().map(Paso::getTexto).toList());
     }
 }
